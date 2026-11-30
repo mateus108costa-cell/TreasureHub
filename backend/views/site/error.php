@@ -26,7 +26,7 @@ $statusCode = $exception instanceof HttpException ? $exception->statusCode : 500
 
         <?= Html::a(
             'Go to Homepage',
-            Yii::$app->homeUrl,
+            str_replace('/backend/web', '/frontend/web', Yii::$app->request->baseUrl) . '/',
             [
                 'class' => 'btn btn-outline-primary btn-lg',
             ],

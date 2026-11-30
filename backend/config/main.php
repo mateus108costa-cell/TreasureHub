@@ -21,7 +21,7 @@ return [
         'request' => [
             'csrfParam' => '_csrf-backend',
             'parsers' => [
-        'application/json' => 'yii\web\JsonParser',
+                'application/json' => 'yii\web\JsonParser',
             ],
         ],
         'user' => [
@@ -45,7 +45,6 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
@@ -56,7 +55,16 @@ return [
                 ],
             ],
         ],
-        
+    ],
+    'as access' => [
+        'class' => \yii\filters\AccessControl::class,
+        'except' => ['site/login', 'site/error', 'site/logout', 'api/*'],
+        'rules' => [
+            [
+                'allow' => true,
+                'roles' => ['admin'],
+            ],
+        ],
     ],
     'params' => $params,
 ];
