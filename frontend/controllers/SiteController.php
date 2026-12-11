@@ -102,7 +102,7 @@ class SiteController extends Controller
     }
     public function actionCatalogo()
     {
-        return $this->render('/loja/catalogo');
+        return $this->redirect(['catalogo/index'] + Yii::$app->request->get());
     }
     public function actionCheckout()
     {

@@ -1,12 +1,73 @@
 <?php
 /** @var yii\web\View $this */
+/** @var array $produtos */
+/** @var array $categorias */
+/** @var int $totalGeral */
+/** @var array $contagemPorCategoria */
+/** @var string|int|null $categoriaAtiva */
+/** @var string|null $epocaAtiva */
+/** @var string|null $certificacaoAtiva */
+/** @var string $ordemAtiva */
+
 use yii\helpers\Html;
 use yii\helpers\Url;
 
 $this->title = 'Catálogo - TreasureHub';
+
+$produtos = $produtos ?? [];
+$categorias = $categorias ?? [];
+$contagemPorCategoria = $contagemPorCategoria ?? [];
+$totalGeral = $totalGeral ?? array_sum($contagemPorCategoria);
+$categoriaAtiva = $categoriaAtiva ?? Yii::$app->request->get('categoria');
+$epocaAtiva = $epocaAtiva ?? Yii::$app->request->get('epoca');
+$certificacaoAtiva = $certificacaoAtiva ?? Yii::$app->request->get('certificacao');
+$ordemAtiva = $ordemAtiva ?? Yii::$app->request->get('ordem', 'recentes');
+$imagensPorArtigo = $imagensPorArtigo ?? [];
+
+// Valores alinhados com o ENUM da coluna `origem` na tabela `artigo`
+$epocas = [
+    'Antiguidade Clássica' => 'Antiguidade Clássica',
+    'Idade Média' => 'Idade Média',
+    'Renascimento' => 'Renascimento',
+    'Século XX (Vintage)' => 'Século XX (Vintage)',
+];
+
+// Valores alinhados com o ENUM da coluna `condicao` na tabela `artigo`
+$certificacoes = [
+    'Mint / Como Novo' => 'Mint / Como Novo',
+    'Soberbo / Excelente' => 'Soberbo / Excelente',
+];
+
+// Mapa rápido id_categoria => nome/designação da categoria
+$mapaCategorias = [];
+foreach ($categorias as $c) {
+    $cId = $c->id ?? $c->idcategoria ?? $c->id_categoria ?? null;
+    if ($cId !== null) {
+        $mapaCategorias[(int)$cId] = $c->nome ?? $c->titulo ?? $c->designacao ?? 'Coleção';
+    }
+}
+
+// Helper para gerar URL mantendo os restantes filtros ativos
+$buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, $certificacaoAtiva, $ordemAtiva) {
+    $params = array_merge([
+        'catalogo/index',
+        'categoria' => $categoriaAtiva,
+        'epoca' => $epocaAtiva,
+        'certificacao' => $certificacaoAtiva,
+        'ordem' => $ordemAtiva,
+    ], $overrides);
+
+    foreach ($params as $key => $val) {
+        if ($key !== 0 && ($val === null || $val === '')) {
+            unset($params[$key]);
+        }
+    }
+
+    return Url::to($params);
+};
 ?>
 
-<!-- 1. CABEÇALHO DA PÁGINA (Sem a cadeira azul do Aranoz) -->
+<!-- 1. CABEÇALHO DA PÁGINA -->
 <section class="th-page-header">
     <div class="container">
         <div class="row align-items-center">
@@ -16,7 +77,7 @@ $this->title = 'Catálogo - TreasureHub';
                 <p class="th-breadcrumb-links">
                     <a href="<?= Url::to(['site/index']) ?>">Home</a>
                     <span>/</span>
-                    Catálogo
+                    <a href="<?= Url::to(['catalogo/index']) ?>">Catálogo</a>
                 </p>
             </div>
         </div>
@@ -34,34 +95,69 @@ $this->title = 'Catálogo - TreasureHub';
                     <aside class="th-filter-card">
                         <h3 class="th-filter-title">Categorias</h3>
                         <ul class="th-filter-list">
-                            <li class="active"><a href="#">Todas as Peças <span>(5)</span></a></li>
-                            <li><a href="#">Relojoaria Antiga <span>(1)</span></a></li>
-                            <li><a href="#">Porcelanas Raras <span>(1)</span></a></li>
-                            <li><a href="#">Iluminação &amp; Latão <span>(1)</span></a></li>
-                            <li><a href="#">Numismática &amp; Coleções <span>(1)</span></a></li>
-                            <li><a href="#">Instrumentos &amp; Som <span>(1)</span></a></li>
+                            <li class="<?= empty($categoriaAtiva) ? 'active' : '' ?>">
+                                <a href="<?= $buildUrl(['categoria' => null]) ?>">
+                                    Todas as Peças <span>(<?= (int)$totalGeral ?>)</span>
+                                </a>
+                            </li>
+                            <?php foreach ($categorias as $cat): ?>
+                                <?php
+                                $catId = $cat->id ?? $cat->idcategoria ?? $cat->id_categoria;
+                                $isActive = ((string)$categoriaAtiva === (string)$catId);
+                                $qtdCat = $contagemPorCategoria[(int)$catId] ?? 0;
+                                $catTitulo = $cat->nome ?? $cat->titulo ?? $cat->designacao ?? 'Categoria';
+                                ?>
+                                <li class="<?= $isActive ? 'active' : '' ?>">
+                                    <a href="<?= $buildUrl(['categoria' => $catId]) ?>">
+                                        <?= Html::encode($catTitulo) ?>
+                                        <span>(<?= (int)$qtdCat ?>)</span>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
                         </ul>
                     </aside>
 
-                    <!-- Filtro 2: Época / Período -->
+                    <!-- Filtro 2: Época / Período (coluna `origem`) -->
                     <aside class="th-filter-card">
                         <h3 class="th-filter-title">Época</h3>
                         <ul class="th-filter-list">
-                            <li><a href="#">Século XIX</a></li>
-                            <li><a href="#">Início do Séc. XX (1900–1940)</a></li>
-                            <li><a href="#">Vintage (1950–1980)</a></li>
+                            <li class="<?= empty($epocaAtiva) ? 'active' : '' ?>">
+                                <a href="<?= $buildUrl(['epoca' => null]) ?>">Todas as Épocas</a>
+                            </li>
+                            <?php foreach ($epocas as $chave => $label): ?>
+                                <li class="<?= ($epocaAtiva === $chave) ? 'active' : '' ?>">
+                                    <a href="<?= $buildUrl(['epoca' => $chave]) ?>">
+                                        <?= Html::encode($label) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
                         </ul>
                     </aside>
 
-                    <!-- Filtro 3: Estado -->
+                    <!-- Filtro 3: Condição / Certificação (coluna `condicao`) -->
                     <aside class="th-filter-card">
-                        <h3 class="th-filter-title">Certificação</h3>
+                        <h3 class="th-filter-title">Condição</h3>
                         <ul class="th-filter-list">
-                            <li><a href="#">Avaliado por Especialistas</a></li>
-                            <li><a href="#">Peça Única</a></li>
-                            <li><a href="#">Estado Original</a></li>
+                            <li class="<?= empty($certificacaoAtiva) ? 'active' : '' ?>">
+                                <a href="<?= $buildUrl(['certificacao' => null]) ?>">Todas</a>
+                            </li>
+                            <?php foreach ($certificacoes as $chave => $label): ?>
+                                <li class="<?= ($certificacaoAtiva === $chave) ? 'active' : '' ?>">
+                                    <a href="<?= $buildUrl(['certificacao' => $chave]) ?>">
+                                        <?= Html::encode($label) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
                         </ul>
                     </aside>
+
+                    <?php if (!empty($categoriaAtiva) || !empty($epocaAtiva) || !empty($certificacaoAtiva)): ?>
+                        <div class="mt-3">
+                            <a href="<?= Url::to(['catalogo/index']) ?>" class="th-product-btn d-block text-center">
+                                Limpar Filtros
+                            </a>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -70,120 +166,84 @@ $this->title = 'Catálogo - TreasureHub';
                 <!-- Barra Superior (Contador + Ordenação) -->
                 <div class="th-catalog-topbar d-flex flex-wrap justify-content-between align-items-center mb-4">
                     <p class="mb-0 th-catalog-count">
-                        <strong>5</strong> peças encontradas
+                        <strong><?= count($produtos) ?></strong> <?= count($produtos) === 1 ? 'peça encontrada' : 'peças encontradas' ?>
                     </p>
                     <div class="d-flex align-items-center mt-2 mt-sm-0">
                         <label for="th-sort-select" class="th-sort-label mb-0 mr-2">Ordenar por:</label>
-                        <select id="th-sort-select" class="th-sort-select">
-                            <option value="recentes">Mais recentes</option>
-                            <option value="preco_asc">Preço: menor para maior</option>
-                            <option value="preco_desc">Preço: maior para menor</option>
-                            <option value="nome">Nome (A–Z)</option>
+                        <select id="th-sort-select" class="th-sort-select" onchange="if (this.value) window.location.href = this.value;">
+                            <option value="<?= $buildUrl(['ordem' => 'recentes']) ?>" <?= ($ordemAtiva ?? 'recentes') === 'recentes' ? 'selected' : '' ?>>
+                                Mais recentes
+                            </option>
+                            <option value="<?= $buildUrl(['ordem' => 'preco_asc']) ?>" <?= ($ordemAtiva ?? '') === 'preco_asc' ? 'selected' : '' ?>>
+                                Preço: menor para maior
+                            </option>
+                            <option value="<?= $buildUrl(['ordem' => 'preco_desc']) ?>" <?= ($ordemAtiva ?? '') === 'preco_desc' ? 'selected' : '' ?>>
+                                Preço: maior para menor
+                            </option>
+                            <option value="<?= $buildUrl(['ordem' => 'nome']) ?>" <?= ($ordemAtiva ?? '') === 'nome' ? 'selected' : '' ?>>
+                                Nome (A–Z)
+                            </option>
                         </select>
                     </div>
                 </div>
 
                 <!-- Cartões de Peças -->
                 <div class="row">
-                    <!-- Peça 1 -->
-                    <div class="col-lg-4 col-sm-6 mb-4">
-                        <div class="th-product-card">
-                            <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-img-box">
-                                <img src="<?= Yii::getAlias('@web') ?>/loja/img/feature/feature_1.png" alt="Relógio de Bolso em Prata">
-                            </a>
-                            <div class="th-product-body">
-                                <span class="th-product-cat">Relojoaria Antiga</span>
-                                <h4 class="th-product-name">
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>">Relógio de Bolso em Prata</a>
-                                </h4>
-                                <p class="th-product-origin">Suíça &middot; c. 1910</p>
-                                <div class="th-product-footer">
-                                    <span class="th-product-price">120,00 €</span>
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-btn">Ver Peça</a>
-                                </div>
+                    <?php if (empty($produtos)): ?>
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0">
+                                Não foram encontradas peças com os filtros selecionados.
                             </div>
                         </div>
-                    </div>
+                    <?php else: ?>
+                        <?php foreach ($produtos as $produto): ?>
+                            <?php
+                            $prodId = $produto->id;
+                            $nome = $produto->titulo ?? 'Peça sem nome';
+                            $catNome = $mapaCategorias[(int)$produto->categoria_id] ?? 'Coleção';
+                            $origem = $produto->origem ?? '';
+                            $preco = $produto->preco ?? 0;
 
-                    <!-- Peça 2 -->
-                    <div class="col-lg-4 col-sm-6 mb-4">
-                        <div class="th-product-card">
-                            <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-img-box">
-                                <img src="<?= Yii::getAlias('@web') ?>/loja/img/feature/feature_2.png" alt="Jarra de Porcelana Dourada">
-                            </a>
-                            <div class="th-product-body">
-                                <span class="th-product-cat">Porcelanas Raras</span>
-                                <h4 class="th-product-name">
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>">Jarra de Porcelana Dourada</a>
-                                </h4>
-                                <p class="th-product-origin">França &middot; c. 1890</p>
-                                <div class="th-product-footer">
-                                    <span class="th-product-price">185,00 €</span>
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-btn">Ver Peça</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                            $img = Yii::getAlias('@web') . '/loja/img/feature/feature_1.png';
+                            $ficheiro = $imagensPorArtigo[(int)$produto->id] ?? null;
 
-                    <!-- Peça 3 -->
-                    <div class="col-lg-4 col-sm-6 mb-4">
-                        <div class="th-product-card">
-                            <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-img-box">
-                                <img src="<?= Yii::getAlias('@web') ?>/loja/img/feature/feature_3.png" alt="Candeeiro de Mesa Tiffany">
-                            </a>
-                            <div class="th-product-body">
-                                <span class="th-product-cat">Iluminação &amp; Latão</span>
-                                <h4 class="th-product-name">
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>">Candeeiro de Mesa Tiffany</a>
-                                </h4>
-                                <p class="th-product-origin">Portugal &middot; c. 1930</p>
-                                <div class="th-product-footer">
-                                    <span class="th-product-price">145,00 €</span>
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-btn">Ver Peça</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                            if (!empty($ficheiro)) {
+                                $ficheiro = trim($ficheiro);
+                                $ficheiroLimpo = ltrim($ficheiro, '/');
 
-                    <!-- Peça 4 -->
-                    <div class="col-lg-4 col-sm-6 mb-4">
-                        <div class="th-product-card">
-                            <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-img-box">
-                                <img src="<?= Yii::getAlias('@web') ?>/loja/img/feature/feature_4.png" alt="Álbum de Numismática">
-                            </a>
-                            <div class="th-product-body">
-                                <span class="th-product-cat">Numismática &amp; Coleções</span>
-                                <h4 class="th-product-name">
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>">Coleção de Moedas Históricas</a>
-                                </h4>
-                                <p class="th-product-origin">Europa &middot; Séc. XIX–XX</p>
-                                <div class="th-product-footer">
-                                    <span class="th-product-price">95,00 €</span>
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-btn">Ver Peça</a>
+                                if (preg_match('#^https?://#i', $ficheiro)) {
+                                    $img = $ficheiro;
+                                } elseif (str_starts_with($ficheiroLimpo, 'uploads/') || str_starts_with($ficheiroLimpo, 'loja/')) {
+                                    $img = Yii::getAlias('@web') . '/' . $ficheiroLimpo;
+                                } else {
+                                    $img = Yii::getAlias('@web') . '/loja/img/feature/' . $ficheiroLimpo;
+                                }
+                            }
+                            ?>
+                            <div class="col-lg-4 col-sm-6 mb-4">
+                                <div class="th-product-card">
+                                    <a href="<?= Url::to(['catalogo/detalhe', 'id' => $prodId]) ?>" class="th-product-img-box">
+                                        <img src="<?= Html::encode($img) ?>" alt="<?= Html::encode($nome) ?>">
+                                    </a>
+                                    <div class="th-product-body">
+                                        <span class="th-product-cat"><?= Html::encode($catNome) ?></span>
+                                        <h4 class="th-product-name">
+                                            <a href="<?= Url::to(['catalogo/detalhe', 'id' => $prodId]) ?>">
+                                                <?= Html::encode($nome) ?>
+                                            </a>
+                                        </h4>
+                                        <?php if (!empty($origem)): ?>
+                                            <p class="th-product-origin"><?= Html::encode($origem) ?></p>
+                                        <?php endif; ?>
+                                        <div class="th-product-footer">
+                                            <span class="th-product-price"><?= number_format((float)$preco, 2, ',', '.') ?> €</span>
+                                            <a href="<?= Url::to(['catalogo/detalhe', 'id' => $prodId]) ?>" class="th-product-btn">Ver Peça</a>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Peça 5 -->
-                    <div class="col-lg-4 col-sm-6 mb-4">
-                        <div class="th-product-card">
-                            <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-img-box">
-                                <img src="<?= Yii::getAlias('@web') ?>/loja/img/banner_img.png" alt="Gramofone Clássico em Latão">
-                            </a>
-                            <div class="th-product-body">
-                                <span class="th-product-cat">Instrumentos &amp; Som</span>
-                                <h4 class="th-product-name">
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>">Gramofone Clássico em Latão</a>
-                                </h4>
-                                <p class="th-product-origin">Reino Unido &middot; c. 1920</p>
-                                <div class="th-product-footer">
-                                    <span class="th-product-price">290,00 €</span>
-                                    <a href="<?= Url::to(['site/detalhe_produto']) ?>" class="th-product-btn">Ver Peça</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
