@@ -33,7 +33,6 @@ $this->title = 'Tracking Order';
                         This was given to you on your receipt and in the confirmation email you should have received.
                     </p>
 
-                    <!-- Exemplo de formulário seguro no Yii2 -->
                     <?php $form = \yii\widgets\ActiveForm::begin([
                         'id' => 'tracking-form',
                         'options' => ['class' => 'row tracking_form'],

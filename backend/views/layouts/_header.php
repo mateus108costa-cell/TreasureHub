@@ -16,7 +16,7 @@ $items = [
     [
         'label' => 'Utilizadores',
         'url' => ['/user/index'],
-        'visible' => !Yii::$app->user->isGuest, // Opcional: visível apenas para quem está autenticado
+        'visible' => !Yii::$app->user->isGuest,
     ],
     [
         'label' => 'Categorias',

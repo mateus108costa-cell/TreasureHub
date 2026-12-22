@@ -14,7 +14,6 @@ use yii\helpers\Url;
     </ul>
 
     <!-- Right navbar links -->
-    <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
         <li class="nav-item">
             <a href="<?= Url::to(['/site/logout']) ?>" 

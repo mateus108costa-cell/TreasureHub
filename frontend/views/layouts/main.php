@@ -11,7 +11,7 @@ use yii\helpers\Html;
 $this->registerCssFile('@web/loja/css/bootstrap.min.css');
 $this->registerCssFile('@web/loja/css/style.css');
 
-// 2. Depois regista-se o AppAsset (carrega o teu css/site.css por último para ter prioridade)
+// 2. Depois regista-se o AppAsset (carrega o css/site.css por último para ter prioridade)
 AppAsset::register($this);
 
 $this->registerJsFile('@web/loja/js/jquery.min.js', ['depends' => [\yii\web\YiiAsset::class]]);

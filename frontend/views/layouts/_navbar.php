@@ -7,7 +7,6 @@ use yii\helpers\Html;
         <div class="row align-items-center">
             <div class="col-lg-12">
                 <nav class="navbar navbar-expand-lg navbar-dark p-0">
-                    <!-- Logótipo coerente com a imagem da marca -->
                     <a class="navbar-brand" href="<?= Url::to(['site/index']) ?>">
                         <i class="fas fa-gem" style="color: #D4AF37; font-size: 22px;"></i>
                         <span>

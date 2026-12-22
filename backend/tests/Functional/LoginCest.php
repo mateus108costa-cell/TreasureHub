@@ -22,8 +22,8 @@ final class LoginCest
     public function loginUser(FunctionalTester $I): void
     {
         $I->amOnRoute('/site/login');
-        $I->fillField('Your Username', 'erau');
-        $I->fillField('Your Password', 'password_0');
+        $I->fillField('LoginForm[username]', 'erau');
+        $I->fillField('LoginForm[password]', 'password_0');
         $I->click('login-button');
 
         $I->seeLink('Logout (erau)');
