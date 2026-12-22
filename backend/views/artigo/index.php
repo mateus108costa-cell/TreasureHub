@@ -1,6 +1,8 @@
 <?php
 
 use common\models\Artigo;
+use common\models\Categoria;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
@@ -30,7 +32,14 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'categoria_id',
+            [
+                'attribute' => 'categoria_id',
+                'label' => 'Categoria',
+                'filter' => ArrayHelper::map(Categoria::find()->orderBy('nome')->asArray()->all(), 'id', 'nome'),
+                'value' => function ($model) {
+                    return $model->categoria->nome ?? '-';
+                },
+            ],
             'titulo',
             'descricao:ntext',
             'preco',
