@@ -13,9 +13,7 @@ use yii\helpers\Url;
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 
-                <!-- AQUI ESTÁ A MAGIA: Só mostra os menus se o utilizador tiver a permissão de 'sysadmin' -->
-                <?php if (Yii::$app->user->can('admin')): ?>
-                    
+                <?php if (Yii::$app->user->can('acederBackoffice')): ?>
                     <!-- Home -->
                     <li class="nav-item">
                         <a href="<?= Url::to(['site/index']) ?>" class="nav-link">
@@ -23,7 +21,8 @@ use yii\helpers\Url;
                             <p>Home</p>
                         </a>
                     </li>
-
+                <?php endif; ?>
+                <?php if (Yii::$app->user->can('gerirUtilizador')): ?>
                     <!-- Gestão de Utilizadores -->
                     <li class="nav-item">
                         <a href="<?= Url::to(['user/index']) ?>" class="nav-link">
@@ -31,31 +30,42 @@ use yii\helpers\Url;
                             <p>Utilizadores</p>
                         </a>
                     </li>
-
-                    <!-- Gestão de Categorias -->
+                <?php endif; ?>
+                <?php if (Yii::$app->user->can('verCategoria')): ?>
+                    <!-- Categorias -->
                     <li class="nav-item">
                         <a href="<?= Url::to(['categoria/index']) ?>" class="nav-link">
                             <i class="nav-icon fas fa-tags"></i>
                             <p>Categorias</p>
                         </a>
                     </li>
-
-                    <!-- Gestão de Artigos -->
+                <?php endif; ?>
+                <?php if (Yii::$app->user->can('verArtigo')): ?>
+                    <!-- Artigos -->
                     <li class="nav-item">
                         <a href="<?= Url::to(['artigo/index']) ?>" class="nav-link">
                             <i class="nav-icon fas fa-box"></i>
                             <p>Artigos</p>
                         </a>
                     </li>
-
-                    <!-- Gestão de Encomendas -->
+                <?php endif; ?>
+                <?php if (Yii::$app->user->can('responderAvaliacao')): ?>
+                    <!-- Avaliações -->
+                    <li class="nav-item">
+                        <a href="<?= Url::to(['avaliacao/index']) ?>" class="nav-link">
+                            <i class="nav-icon fas fa-star"></i>
+                            <p>Avaliações</p>
+                        </a>
+                    </li>
+                <?php endif; ?>
+                <?php if (Yii::$app->user->can('gerirEncomenda')): ?>
+                    <!-- Encomendas -->
                     <li class="nav-item">
                         <a href="<?= Url::to(['encomenda/index']) ?>" class="nav-link">
                             <i class="nav-icon fas fa-shopping-cart"></i>
                             <p>Encomendas</p>
                         </a>
                     </li>
-                
                 <?php endif; ?>
 
             </ul>

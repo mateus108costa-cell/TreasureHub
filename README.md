@@ -25,7 +25,9 @@ Loja de antiguidades em Yii2 (template advanced): front-office, back-office e AP
 | th_avaliador | Th-Avaliador-2362 | avaliador |
 | th_colecionador | Th-Colecionador-1650 | colecionador |
 
-Neste momento o back-office só aceita o `admin`.
+O back-office aceita o `admin` e o `th_avaliador` (artigos, avaliações e consulta de categorias).
+
+Depois de um `git pull`, correr `php yii migrate` para criar as permissões.
 
 ## API
 

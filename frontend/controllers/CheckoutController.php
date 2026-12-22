@@ -4,6 +4,7 @@ namespace frontend\controllers;
 
 use Yii;
 use yii\web\Controller;
+use yii\filters\AccessControl;
 use common\models\Artigo;
 use common\models\Imagem_artigo;
 use common\models\Encomenda;
@@ -11,6 +12,22 @@ use common\models\Linha_encomenda;
 
 class CheckoutController extends Controller
 {
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'rules' => [
+                    [
+                        // Só quem tem sessão iniciada e a permissão de comprar
+                        'allow' => true,
+                        'roles' => ['comprar'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
     public function actionIndex()
     {
         $session = Yii::$app->session;

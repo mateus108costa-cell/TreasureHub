@@ -27,7 +27,7 @@ class EncomendaController extends BaseController
     public function prepararLista()
     {
         $query = Encomenda::find();
-        if (!Yii::$app->user->can('admin')) {
+        if (!Yii::$app->user->can('gerirEncomenda')) {
             $query->andWhere(['user_id' => Yii::$app->user->id]);
         }
         return new ActiveDataProvider(['query' => $query]);
@@ -35,7 +35,7 @@ class EncomendaController extends BaseController
 
     public function checkAccess($action, $model = null, $params = [])
     {
-        if (Yii::$app->user->can('admin')) {
+        if (Yii::$app->user->can('gerirEncomenda')) {
             return;
         }
         if (in_array($action, ['update', 'delete'])) {
@@ -56,6 +56,10 @@ class EncomendaController extends BaseController
     }
     public function actionCreate()
     {
+        if (!Yii::$app->user->can('comprar')) {
+            throw new ForbiddenHttpException('Não tem permissão para comprar.');
+        }
+
         $pedido = Yii::$app->request->post();
         $linhas = $pedido['linhas'] ?? [];
         if (empty($pedido['morada_envio']) || !is_array($linhas) || empty($linhas)) {

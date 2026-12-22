@@ -11,7 +11,7 @@ class CategoriaController extends BaseController
     public $modelClass = 'common\models\Categoria';
     public function checkAccess($action, $model = null, $params = [])
     {
-        if (in_array($action, ['create', 'update', 'delete']) && !Yii::$app->user->can('admin')) {
+        if (in_array($action, ['create', 'update', 'delete']) && !Yii::$app->user->can('gerirCategoria')) {
             throw new ForbiddenHttpException('Só o administrador pode alterar Categorias.');
         }
     }

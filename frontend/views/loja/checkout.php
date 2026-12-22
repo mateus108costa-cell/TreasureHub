@@ -81,14 +81,6 @@ $paisSelecionado = $dados['pais'] ?? 'Portugal';
 <section class="py-5" style="background-color: #F6F2E9;">
     <div class="container">
 
-        <?php if (Yii::$app->user->isGuest): ?>
-            <div class="mb-4 p-3" style="background: #FFFFFF; border: 1px solid #E5DEC9; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-                <span style="color: #0B192C;">Já tem conta na TreasureHub?</span>
-                <a href="<?= Url::to(['site/login']) ?>" class="th-btn-outline-gold" style="padding: 8px 20px;">
-                    Iniciar Sessão
-                </a>
-            </div>
-        <?php endif; ?>
 
         <?= Html::beginForm(['checkout/index'], 'post') ?>
             <div class="row">

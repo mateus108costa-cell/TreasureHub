@@ -7,6 +7,7 @@ use backend\models\AvaliacaoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * AvaliacaoController implements the CRUD actions for Avaliacao model.
@@ -21,6 +22,21 @@ class AvaliacaoController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access' => [
+                    'class' => AccessControl::class,
+                    'rules' => [
+                        [
+                            'allow' => true,
+                            'actions' => ['index', 'view', 'update'],
+                            'roles' => ['responderAvaliacao'],
+                        ],
+                        [
+                            'allow' => true,
+                            'actions' => ['create', 'delete'],
+                            'roles' => ['gerirAvaliacao'],
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [

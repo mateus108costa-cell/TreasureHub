@@ -22,7 +22,7 @@ class AvaliacaoController extends BaseController
     public function prepararLista()
     {
         $query = Avaliacao::find();
-        if (!Yii::$app->user->can('avaliador')) {
+        if (!Yii::$app->user->can('responderAvaliacao')) {
             $query->andWhere(['user_id' => Yii::$app->user->id]);
         }
         return new ActiveDataProvider(['query' => $query]);
@@ -30,7 +30,7 @@ class AvaliacaoController extends BaseController
 
     public function checkAccess($action, $model = null, $params = [])
     {
-        if (Yii::$app->user->can('avaliador')) {
+        if (Yii::$app->user->can('responderAvaliacao')) {
             return;
         }
         if ($model !== null && $model->user_id != Yii::$app->user->id) {
@@ -39,6 +39,10 @@ class AvaliacaoController extends BaseController
     }
     public function actionCreate()
     {
+        if (!Yii::$app->user->can('pedirAvaliacao')) {
+            throw new ForbiddenHttpException('Não tem permissão para pedir avaliações.');
+        }
+
         $avaliacao = new Avaliacao();
         $avaliacao->load(Yii::$app->request->post(), '');
         $avaliacao->user_id = Yii::$app->user->id;

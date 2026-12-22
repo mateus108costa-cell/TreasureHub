@@ -13,9 +13,9 @@ class ArtigoController extends BaseController
 
     public function checkAccess($action, $model = null, $params = [])
     {
-        // O admin herda as permissões do avaliador, por isso também passa aqui
-        if (in_array($action, ['create', 'update','delete']) && !Yii::$app->user->can('avaliador')) {
-            throw new ForbiddenHttpException('Só avaliadores podem criar ou alterar artigos.');
+        $permissoes = ['create' => 'criarArtigo', 'update' => 'editarArtigo', 'delete' => 'apagarArtigo'];
+        if (isset($permissoes[$action]) && !Yii::$app->user->can($permissoes[$action])) {
+            throw new ForbiddenHttpException('Não tem permissão para criar ou alterar artigos.');
         }
     }
     public function actionImagens($id)
