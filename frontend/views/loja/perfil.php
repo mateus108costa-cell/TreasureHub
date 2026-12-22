@@ -50,7 +50,7 @@ $iniciais = strtoupper(substr($user->username, 0, 2));
                             </a>
                         </li>
                         <li>
-                            <a href="<?= Url::to(['site/carrinho']) ?>">
+                            <a href="<?= Url::to(['carrinho/index']) ?>">
                                 <i class="fas fa-shopping-bag"></i> O Meu Carrinho
                             </a>
                         </li>

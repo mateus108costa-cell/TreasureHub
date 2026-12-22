@@ -36,7 +36,7 @@ use yii\helpers\Url;
                         <li><a href="<?= Url::to(['site/login']) ?>">Iniciar Sessão</a></li>
                         <li><a href="<?= Url::to(['site/signup']) ?>">Criar Conta</a></li>
                     <?php else: ?>
-                        <li><a href="<?= Url::to(['site/carrinho']) ?>">O Meu Carrinho</a></li>
+                        <li><a href="<?= Url::to(['carrinho/index']) ?>">O Meu Carrinho</a></li>
                         <li><a href="<?= Url::to(['site/tracking']) ?>">Encomendas e Avaliações</a></li>
                     <?php endif; ?>
                 </ul>

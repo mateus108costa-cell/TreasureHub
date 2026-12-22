@@ -50,7 +50,7 @@ use yii\helpers\Html;
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown_3">
                                         <a class="dropdown-item" href="<?= Url::to(['site/perfil']) ?>">Meu Perfil</a>
-                                        <a class="dropdown-item" href="<?= Url::to(['site/carrinho']) ?>">Carrinho</a>
+                                        <a class="dropdown-item" href="<?= Url::to(['carrinho/index']) ?>">Carrinho</a>
                                         <a class="dropdown-item" href="<?= Url::to(['site/tracking']) ?>">Minhas Avaliações / Encomendas</a>
                                         <div class="dropdown-divider" style="border-color: rgba(255,255,255,0.1);"></div>
                                         <?= Html::beginForm(['/site/logout'], 'post', ['class' => 'm-0 p-0']) ?>
@@ -67,7 +67,7 @@ use yii\helpers\Html;
 
                     <!-- Ícone do Carrinho -->
                     <div class="hearer_icon d-flex ml-3">
-                        <a href="<?= Url::to(['site/carrinho']) ?>" title="Carrinho">
+                        <a href="<?= Url::to(['carrinho/index']) ?>" title="Carrinho">
                             <i class="fas fa-shopping-bag"></i>
                         </a>
                     </div>

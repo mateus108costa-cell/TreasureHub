@@ -160,7 +160,7 @@ $disponivel = (($produto->estado_venda ?? 'disponivel') === 'disponivel') && ((i
                     <!-- Botões de Ação -->
                     <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
                         <?php if ($disponivel): ?>
-                            <a href="<?= Url::to(['site/carrinho', 'adicionar' => $produto->id]) ?>"
+                            <a href="<?= Url::to(['carrinho/index', 'adicionar' => $produto->id]) ?>"
                                class="th-hero-btn"
                                style="text-decoration: none; letter-spacing: 0.8px;">
                                 Adicionar ao Carrinho
