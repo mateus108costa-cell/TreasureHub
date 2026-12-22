@@ -3,7 +3,7 @@
 namespace common\models;
 
 use Yii;
-
+use common\mosquitto\Publicador;
 /**
  * This is the model class for table "artigo".
  *
@@ -40,6 +40,10 @@ class Artigo extends \yii\db\ActiveRecord
     const ORIGEM_ANTIGUIDADE_CLASSICA = 'Antiguidade Clássica';
     const ORIGEM_IDADE_MEDIA = 'Idade Média';
     const ORIGEM_RENASCIMENTO = 'Renascimento';
+    const ORIGEM_SECULO_XVIII = 'Século XVIII (Barroco)';
+    const ORIGEM_SECULO_XIX = 'Século XIX (Vitoriano)';
+    const ORIGEM_SECULO_XX = 'Século XX (Vintage)';
+    const ORIGEM_CONTEMPORANEO = 'Contemporâneo';
     const ESTADO_VENDA_DISPONIVEL = 'disponivel';
     const ESTADO_VENDA_VENDIDO = 'vendido';
     const ESTADO_VENDA_EM_AVALIACAO = 'em_avaliacao';
@@ -125,7 +129,7 @@ class Artigo extends \yii\db\ActiveRecord
      */
     public function getImagemArtigos()
     {
-        return $this->hasMany(ImagemArtigo::class, ['artigo_id' => 'id']);
+        return $this->hasMany(Imagem_artigo::class, ['artigo_id' => 'id']);
     }
 
     /**
@@ -135,7 +139,7 @@ class Artigo extends \yii\db\ActiveRecord
      */
     public function getLinhaEncomendas()
     {
-        return $this->hasMany(LinhaEncomenda::class, ['artigo_id' => 'id']);
+        return $this->hasMany(Linha_encomenda::class, ['artigo_id' => 'id']);
     }
 
 
@@ -165,6 +169,10 @@ class Artigo extends \yii\db\ActiveRecord
             self::ORIGEM_ANTIGUIDADE_CLASSICA => 'Antiguidade Clássica',
             self::ORIGEM_IDADE_MEDIA => 'Idade Média',
             self::ORIGEM_RENASCIMENTO => 'Renascimento',
+            self::ORIGEM_SECULO_XVIII => 'Século XVIII (Barroco)',
+            self::ORIGEM_SECULO_XIX => 'Século XIX (Vitoriano)',
+            self::ORIGEM_SECULO_XX => 'Século XX (Vintage)',
+            self::ORIGEM_CONTEMPORANEO => 'Contemporâneo',
         ];
     }
 
@@ -359,5 +367,24 @@ class Artigo extends \yii\db\ActiveRecord
     public function setEstadoVendaToEmavaliacao()
     {
         $this->estado_venda = self::ESTADO_VENDA_EM_AVALIACAO;
+    }
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+        $canal = $insert ? 'INSERT_ARTIGO' : 'UPDATE_ARTIGO';
+        Publicador::publicar($canal, [
+            'id' => $this->id,
+            'titulo' => $this->titulo,
+            'preco' => $this->preco,
+            'stock' => $this->stock,
+            'estado_venda' => $this->estado_venda,
+        ]);
+    }
+    public function afterDelete()
+    {
+        parent::afterDelete();
+        Publicador::publicar('DELETE_ARTIGO', [
+            'id' => $this->id,
+        ]);
     }
 }

@@ -3,7 +3,7 @@
 namespace common\models;
 
 use Yii;
-
+use common\mosquitto\Publicador;
 /**
  * This is the model class for table "encomenda".
  *
@@ -97,7 +97,7 @@ class Encomenda extends \yii\db\ActiveRecord
      */
     public function getLinhaEncomendas()
     {
-        return $this->hasMany(LinhaEncomenda::class, ['encomenda_id' => 'id']);
+        return $this->hasMany(Linha_encomenda::class, ['encomenda_id' => 'id']);
     }
 
     /**
@@ -285,5 +285,15 @@ class Encomenda extends \yii\db\ActiveRecord
     public function setMetodoPagamentoToTransferenciaBancaria()
     {
         $this->metodo_pagamento = self::METODO_PAGAMENTO_TRANSFERENCIA_BANCARIA;
+    }
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+        if (!$insert && $this->user_id && array_key_exists('estado', $changedAttributes)) {
+            Publicador::publicar('ENCOMENDA_' . $this->user_id, [
+                'id' => $this->id,
+                'estado' => $this->estado,
+            ]);
+        }
     }
 }

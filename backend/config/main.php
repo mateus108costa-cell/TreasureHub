@@ -59,6 +59,42 @@ return [
                 [
                     'class' => 'yii\rest\UrlRule',
                     'controller' => 'api/artigo',
+                    'extraPatterns' => [
+                        'GET {id}/imagens' => 'imagens',
+                        'GET disponiveis' => 'disponiveis',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/categoria',
+                    'extraPatterns' => [
+                        'GET {id}/artigos' => 'artigos',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/encomenda',
+                    'extraPatterns' => [
+                        'GET {id}/linhas' => 'linhas',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/avaliacoes' => 'api/avaliacao'],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/user',
+                    'extraPatterns' => [
+                        'GET perfil' => 'perfil',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/user',
+                    'extraPatterns' => [
+                        'POST registo' => 'registo',
+                    ],
                 ],
             ],
         ],
