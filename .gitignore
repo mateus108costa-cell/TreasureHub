@@ -50,3 +50,6 @@ phpunit.phar
 /backend/web/index.php
 /backend/web/index-test.php
 /backend/web/robots.txt
+
+# dump da base de dados (tem dados de utilizadores)
+/database/*.sql
