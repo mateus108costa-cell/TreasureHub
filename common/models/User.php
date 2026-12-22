@@ -215,6 +215,13 @@ class User extends ActiveRecord implements IdentityInterface
     {
         $this->password_reset_token = null;
     }
+    // Roles atribuídos a este utilizador (usado para filtrar na GridView)
+    public function getAssignments()
+    {
+        return $this->hasMany(AuthAssignment::class, ['user_id' => 'id']);
+    }
+
+    // Soft delete: o registo fica na base de dados com status 0
     public function delete()
     {
         $this->status = 0;

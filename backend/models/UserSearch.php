@@ -11,14 +11,16 @@ use common\models\User;
  */
 class UserSearch extends User
 {
+    public $role;
+
     /**
      * {@inheritdoc}
      */
     public function rules(): array
     {
         return [
-            [['id', 'status', 'created_at', 'updated_at'], 'integer'],
-            [['username', 'auth_key', 'password_hash', 'password_reset_token', 'email', 'verification_token'], 'safe'],
+            [['id', 'status'], 'integer'],
+            [['username', 'email', 'role'], 'safe'],
         ];
     }
 
@@ -41,9 +43,8 @@ class UserSearch extends User
      */
     public function search($params, $formName = null)
     {
-        $query = User::find()->where(['<>', 'status', 0]);
-
-        // add conditions that should always apply here
+        // os utilizadores apagados (soft delete) não aparecem
+        $query = User::find()->where(['<>', 'user.status', User::STATUS_DELETED]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -52,25 +53,21 @@ class UserSearch extends User
         $this->load($params, $formName);
 
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
 
-        // grid filtering conditions
         $query->andFilterWhere([
-            'id' => $this->id,
-            'status' => $this->status,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'user.id' => $this->id,
+            'user.status' => $this->status,
         ]);
 
         $query->andFilterWhere(['like', 'username', $this->username])
-            ->andFilterWhere(['like', 'auth_key', $this->auth_key])
-            ->andFilterWhere(['like', 'password_hash', $this->password_hash])
-            ->andFilterWhere(['like', 'password_reset_token', $this->password_reset_token])
-            ->andFilterWhere(['like', 'email', $this->email])
-            ->andFilterWhere(['like', 'verification_token', $this->verification_token]);
+            ->andFilterWhere(['like', 'email', $this->email]);
+
+        if (!empty($this->role)) {
+            $query->joinWith('assignments')
+                ->andWhere(['auth_assignment.item_name' => $this->role]);
+        }
 
         return $dataProvider;
     }

@@ -4,9 +4,12 @@ namespace backend\controllers;
 
 use common\models\User;
 use backend\models\UserSearch;
+use backend\models\UserForm;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * UserController implements the CRUD actions for User model.
@@ -17,31 +20,29 @@ class UserController extends Controller
      * @inheritDoc
      */
     public function behaviors()
-{
-    return array_merge(
-        parent::behaviors(),
-        [
-            // 1. Adicionamos a regra de controlo de acessos (ACF)
-            'access' => [
-                'class' => \yii\filters\AccessControl::className(),
-                'rules' => [
-                    [
-                        'allow' => true,
-                        // Só utilizadores com a permissão/role 'admin' podem aceder a este controlador
-                        'roles' => ['admin'], 
+    {
+        return array_merge(
+            parent::behaviors(),
+            [
+                'access' => [
+                    'class' => AccessControl::class,
+                    'rules' => [
+                        [
+                            'allow' => true,
+                            'actions' => ['index', 'view', 'create', 'update', 'delete'],
+                            'roles' => ['gerirUtilizador'],
+                        ],
                     ],
                 ],
-            ],
-            // 2. Mantemos as tuas regras originais de VerbFilter
-            'verbs' => [
-                'class' => VerbFilter::className(),
-                'actions' => [
-                    'delete' => ['POST'],
+                'verbs' => [
+                    'class' => VerbFilter::className(),
+                    'actions' => [
+                        'delete' => ['POST'],
+                    ],
                 ],
-            ],
-        ]
-    );
-}
+            ]
+        );
+    }
 
     /**
      * Lists all User models.
@@ -79,14 +80,11 @@ class UserController extends Controller
      */
     public function actionCreate()
     {
-        $model = new User();
+        $model = new UserForm();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            }
-        } else {
-            $model->loadDefaultValues();
+        if ($model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Utilizador criado.');
+            return $this->redirect(['view', 'id' => $model->getUser()->id]);
         }
 
         return $this->render('create', [
@@ -103,10 +101,11 @@ class UserController extends Controller
      */
     public function actionUpdate($id)
     {
-        $model = $this->findModel($id);
+        $model = new UserForm($this->findModel($id));
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Utilizador atualizado.');
+            return $this->redirect(['view', 'id' => $id]);
         }
 
         return $this->render('update', [
@@ -123,7 +122,15 @@ class UserController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $user = $this->findModel($id);
+
+        if ($user->id == Yii::$app->user->id) {
+            Yii::$app->session->setFlash('error', 'Não pode apagar a sua própria conta.');
+        } else {
+            $user->delete();
+            Yii::$app->session->setFlash('success', 'Utilizador apagado.');
+        }
+
 
         return $this->redirect(['index']);
     }
@@ -137,7 +144,7 @@ class UserController extends Controller
      */
     protected function findModel($id)
     {
-        if (($model = User::findOne(['id' => $id])) !== null) {
+        if (($model = User::find()->where(['id' => $id])->andWhere(['<>', 'status', User::STATUS_DELETED])->one()) !== null) {
             return $model;
         }
 
