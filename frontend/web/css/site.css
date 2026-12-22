@@ -953,6 +953,62 @@ main#main {
 }
 
 /* Barra Superior do Catálogo */
+.th-filter-drop {
+    padding: 0;
+}
+
+.th-filter-drop summary {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.th-filter-drop summary::-webkit-details-marker {
+    display: none;
+}
+
+.th-filter-drop summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: 12px;
+    border-right: 2px solid #B89028;
+    border-bottom: 2px solid #B89028;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.th-filter-drop[open] summary {
+    border-bottom: 2px solid #F0EADF;
+}
+
+.th-filter-drop[open] summary::after {
+    transform: rotate(225deg);
+}
+
+.th-filter-drop-title {
+    color: #0B192C;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.th-filter-drop-value {
+    margin-left: auto;
+    padding-left: 10px;
+    color: #B89028;
+    font-size: 13px;
+    text-align: right;
+}
+
+.th-filter-drop .th-filter-list {
+    padding: 14px 24px 18px;
+}
+
 .th-catalog-topbar {
     background-color: #FFFFFF;
     border: 1px solid #E5DEC9;

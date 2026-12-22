@@ -9,6 +9,7 @@
 /** @var string|null $certificacaoAtiva */
 /** @var string $ordemAtiva */
 
+use common\models\Artigo;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
@@ -23,14 +24,11 @@ $epocaAtiva = $epocaAtiva ?? Yii::$app->request->get('epoca');
 $certificacaoAtiva = $certificacaoAtiva ?? Yii::$app->request->get('certificacao');
 $ordemAtiva = $ordemAtiva ?? Yii::$app->request->get('ordem', 'recentes');
 $imagensPorArtigo = $imagensPorArtigo ?? [];
+$precoMin = $precoMin ?? null;
+$precoMax = $precoMax ?? null;
 
 // Valores alinhados com o ENUM da coluna `origem` na tabela `artigo`
-$epocas = [
-    'Antiguidade Clássica' => 'Antiguidade Clássica',
-    'Idade Média' => 'Idade Média',
-    'Renascimento' => 'Renascimento',
-    'Século XX (Vintage)' => 'Século XX (Vintage)',
-];
+$epocas = Artigo::optsOrigem();
 
 // Valores alinhados com o ENUM da coluna `condicao` na tabela `artigo`
 $certificacoes = [
@@ -48,13 +46,15 @@ foreach ($categorias as $c) {
 }
 
 // Helper para gerar URL mantendo os restantes filtros ativos
-$buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, $certificacaoAtiva, $ordemAtiva) {
+$buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, $certificacaoAtiva, $ordemAtiva, $precoMin, $precoMax) {
     $params = array_merge([
         'catalogo/index',
         'categoria' => $categoriaAtiva,
         'epoca' => $epocaAtiva,
         'certificacao' => $certificacaoAtiva,
         'ordem' => $ordemAtiva,
+        'preco_min' => $precoMin,
+        'preco_max' => $precoMax,
     ], $overrides);
 
     foreach ($params as $key => $val) {
@@ -92,8 +92,11 @@ $buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, 
             <div class="col-lg-3 mb-4 mb-lg-0">
                 <div class="th-sidebar">
                     <!-- Filtro 1: Categorias -->
-                    <aside class="th-filter-card">
-                        <h3 class="th-filter-title">Categorias</h3>
+                    <details class="th-filter-card th-filter-drop" name="filtro">
+                        <summary>
+                            <span class="th-filter-drop-title">Categorias</span>
+                            <span class="th-filter-drop-value"><?= Html::encode($mapaCategorias[(int)$categoriaAtiva] ?? 'Todas') ?></span>
+                        </summary>
                         <ul class="th-filter-list">
                             <li class="<?= empty($categoriaAtiva) ? 'active' : '' ?>">
                                 <a href="<?= $buildUrl(['categoria' => null]) ?>">
@@ -115,11 +118,14 @@ $buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, 
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                    </aside>
+                    </details>
 
                     <!-- Filtro 2: Época / Período (coluna `origem`) -->
-                    <aside class="th-filter-card">
-                        <h3 class="th-filter-title">Época</h3>
+                    <details class="th-filter-card th-filter-drop" name="filtro">
+                        <summary>
+                            <span class="th-filter-drop-title">Época</span>
+                            <span class="th-filter-drop-value"><?= Html::encode($epocas[$epocaAtiva] ?? 'Todas') ?></span>
+                        </summary>
                         <ul class="th-filter-list">
                             <li class="<?= empty($epocaAtiva) ? 'active' : '' ?>">
                                 <a href="<?= $buildUrl(['epoca' => null]) ?>">Todas as Épocas</a>
@@ -132,11 +138,14 @@ $buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, 
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                    </aside>
+                    </details>
 
                     <!-- Filtro 3: Condição / Certificação (coluna `condicao`) -->
-                    <aside class="th-filter-card">
-                        <h3 class="th-filter-title">Condição</h3>
+                    <details class="th-filter-card th-filter-drop" name="filtro">
+                        <summary>
+                            <span class="th-filter-drop-title">Condição</span>
+                            <span class="th-filter-drop-value"><?= Html::encode($certificacoes[$certificacaoAtiva] ?? 'Todas') ?></span>
+                        </summary>
                         <ul class="th-filter-list">
                             <li class="<?= empty($certificacaoAtiva) ? 'active' : '' ?>">
                                 <a href="<?= $buildUrl(['certificacao' => null]) ?>">Todas</a>
@@ -149,9 +158,25 @@ $buildUrl = function (array $overrides = []) use ($categoriaAtiva, $epocaAtiva, 
                                 </li>
                             <?php endforeach; ?>
                         </ul>
+                    </details>
+
+                    <aside class="th-filter-card">
+                        <h3 class="th-filter-title">Preço</h3>
+                        <?= Html::beginForm(['catalogo/index'], 'get') ?>
+                            <?php foreach (['categoria' => $categoriaAtiva, 'epoca' => $epocaAtiva, 'certificacao' => $certificacaoAtiva, 'ordem' => $ordemAtiva] as $nomeFiltro => $valorFiltro): ?>
+                                <?php if (!empty($valorFiltro)): ?>
+                                    <?= Html::hiddenInput($nomeFiltro, $valorFiltro) ?>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                            <div class="d-flex mb-2">
+                                <?= Html::input('number', 'preco_min', $precoMin, ['class' => 'form-control mr-2', 'placeholder' => 'Mín. €', 'min' => 0, 'step' => 'any', 'aria-label' => 'Preço mínimo']) ?>
+                                <?= Html::input('number', 'preco_max', $precoMax, ['class' => 'form-control', 'placeholder' => 'Máx. €', 'min' => 0, 'step' => 'any', 'aria-label' => 'Preço máximo']) ?>
+                            </div>
+                            <?= Html::submitButton('Filtrar', ['class' => 'th-product-btn d-block w-100 text-center border-0']) ?>
+                        <?= Html::endForm() ?>
                     </aside>
 
-                    <?php if (!empty($categoriaAtiva) || !empty($epocaAtiva) || !empty($certificacaoAtiva)): ?>
+                    <?php if (!empty($categoriaAtiva) || !empty($epocaAtiva) || !empty($certificacaoAtiva) || $precoMin !== null || $precoMax !== null): ?>
                         <div class="mt-3">
                             <a href="<?= Url::to(['catalogo/index']) ?>" class="th-product-btn d-block text-center">
                                 Limpar Filtros

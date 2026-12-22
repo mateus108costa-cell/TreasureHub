@@ -11,7 +11,7 @@ use common\models\Imagem_artigo;
 
 class CatalogoController extends Controller
 {
-    public function actionIndex($categoria = null, $epoca = null, $certificacao = null, $ordem = 'recentes')
+    public function actionIndex($categoria = null, $epoca = null, $certificacao = null, $ordem = 'recentes', $preco_min = null, $preco_max = null)
     {
         $query = Artigo::find()
             ->where(['estado_venda' => 'disponivel']);
@@ -27,6 +27,12 @@ class CatalogoController extends Controller
         if (!empty($certificacao)) {
             $query->andWhere(['condicao' => $certificacao]);
         }
+
+        $preco_min = is_numeric($preco_min) ? (float)$preco_min : null;
+        $preco_max = is_numeric($preco_max) ? (float)$preco_max : null;
+
+        $query->andFilterWhere(['>=', 'preco', $preco_min]);
+        $query->andFilterWhere(['<=', 'preco', $preco_max]);
 
         switch ($ordem) {
             case 'preco_asc':
@@ -86,6 +92,8 @@ class CatalogoController extends Controller
             'epocaAtiva' => $epoca,
             'certificacaoAtiva' => $certificacao,
             'ordemAtiva' => $ordem,
+            'precoMin' => $preco_min,
+            'precoMax' => $preco_max,
         ]);
     }
 
