@@ -10,15 +10,13 @@ use yii\grid\GridView;
 /** @var backend\models\ImagemArtigoSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Imagem Artigos';
+$this->title = 'Imagens de artigos';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="imagem--artigo-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Imagem Artigo', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar imagem', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>

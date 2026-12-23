@@ -108,6 +108,7 @@ class AvaliacaoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $model->scenario = Avaliacao::SCENARIO_RESPONDER;
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id]);
@@ -145,6 +146,6 @@ class AvaliacaoController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A página pedida não existe.');
     }
 }

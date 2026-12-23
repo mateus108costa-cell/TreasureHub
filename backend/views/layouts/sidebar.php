@@ -18,7 +18,7 @@ use yii\helpers\Url;
                     <li class="nav-item">
                         <a href="<?= Url::to(['site/index']) ?>" class="nav-link">
                             <i class="nav-icon fas fa-home"></i>
-                            <p>Home</p>
+                            <p>Início</p>
                         </a>
                     </li>
                 <?php endif; ?>

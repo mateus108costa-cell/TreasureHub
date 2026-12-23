@@ -77,16 +77,16 @@ class Encomenda extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'user_id' => 'User ID',
-            'data_registo' => 'Data Registo',
-            'valor_total' => 'Valor Total',
+            'user_id' => 'Utilizador',
+            'data_registo' => 'Data de registo',
+            'valor_total' => 'Valor total',
             'estado' => 'Estado',
-            'metodo_pagamento' => 'Metodo Pagamento',
-            'codigo_rastreio' => 'Codigo Rastreio',
-            'nome_cliente' => 'Nome Cliente',
-            'email_cliente' => 'Email Cliente',
-            'telefone_cliente' => 'Telefone Cliente',
-            'morada_envio' => 'Morada Envio',
+            'metodo_pagamento' => 'Método de pagamento',
+            'codigo_rastreio' => 'Código de rastreio',
+            'nome_cliente' => 'Nome do cliente',
+            'email_cliente' => 'Email do cliente',
+            'telefone_cliente' => 'Telefone',
+            'morada_envio' => 'Morada de envio',
         ];
     }
 
@@ -118,11 +118,11 @@ class Encomenda extends \yii\db\ActiveRecord
     public static function optsEstado()
     {
         return [
-            self::ESTADO_PENDENTE => 'pendente',
-            self::ESTADO_PAGO => 'pago',
-            self::ESTADO_ENTREGAR => 'entregar',
-            self::ESTADO_ENTREGUE => 'entregue',
-            self::ESTADO_CANCELADO => 'cancelado',
+            self::ESTADO_PENDENTE => 'Pendente',
+            self::ESTADO_PAGO => 'Pago',
+            self::ESTADO_ENTREGAR => 'A entregar',
+            self::ESTADO_ENTREGUE => 'Entregue',
+            self::ESTADO_CANCELADO => 'Cancelado',
         ];
     }
 

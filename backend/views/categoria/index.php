@@ -15,11 +15,9 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="categoria-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <?php if (Yii::$app->user->can('gerirCategoria')): ?>
         <p>
-            <?= Html::a('Create Categoria', ['create'], ['class' => 'btn btn-success']) ?>
+            <?= Html::a('Criar categoria', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
     <?php endif; ?>
 
@@ -34,9 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'nome',
             'descricao:ntext',
-            'created_at',
-            'updated_at',
-            [
+                        [
                 'class' => ActionColumn::className(),
                 'visibleButtons' => [
                     'update' => Yii::$app->user->can('gerirCategoria'),

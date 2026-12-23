@@ -30,6 +30,11 @@ class Categoria extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
+    public function behaviors()
+    {
+        return [\yii\behaviors\TimestampBehavior::class];
+    }
+
     public function rules()
     {
         return [
@@ -51,9 +56,9 @@ class Categoria extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'nome' => 'Nome',
-            'descricao' => 'Descricao',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'descricao' => 'Descrição',
+            'created_at' => 'Criado em',
+            'updated_at' => 'Atualizado em',
         ];
     }
 

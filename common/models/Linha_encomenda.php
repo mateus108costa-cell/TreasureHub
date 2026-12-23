@@ -51,9 +51,9 @@ class Linha_encomenda extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'encomenda_id' => 'Encomenda ID',
-            'artigo_id' => 'Artigo ID',
-            'preco_unitario' => 'Preco Unitario',
+            'encomenda_id' => 'Encomenda',
+            'artigo_id' => 'Artigo',
+            'preco_unitario' => 'Preço unitário',
             'quantidade' => 'Quantidade',
         ];
     }

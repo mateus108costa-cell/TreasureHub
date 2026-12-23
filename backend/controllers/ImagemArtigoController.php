@@ -127,9 +127,17 @@ class ImagemArtigoController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $model->delete();
 
-        return $this->redirect(['index']);
+        if (str_starts_with($model->caminho_ficheiro, 'uploads/')) {
+            $ficheiro = \Yii::getAlias('@frontend/web/') . $model->caminho_ficheiro;
+            if (is_file($ficheiro)) {
+                unlink($ficheiro);
+            }
+        }
+
+        return $this->redirect(['artigo/view', 'id' => $model->artigo_id]);
     }
 
     /**
@@ -145,6 +153,6 @@ class ImagemArtigoController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A página pedida não existe.');
     }
 }

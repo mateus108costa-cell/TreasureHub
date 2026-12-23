@@ -15,10 +15,8 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="encomenda-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Encomenda', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar encomenda', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -30,16 +28,14 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'user_id',
-            'data_registo',
-            'valor_total',
-            'estado',
-            //'metodo_pagamento',
-            //'codigo_rastreio',
-            //'nome_cliente',
-            //'email_cliente:email',
-            //'telefone_cliente',
-            //'morada_envio:ntext',
+            ['attribute' => 'user_id', 'value' => 'user.username'],
+            ['attribute' => 'data_registo', 'value' => fn($model) => date('d/m/Y H:i', strtotime($model->data_registo))],
+            ['attribute' => 'valor_total', 'value' => fn($model) => number_format((float)$model->valor_total, 2, ',', '.') . ' €'],
+            [
+                'attribute' => 'estado',
+                'filter' => Encomenda::optsEstado(),
+                'value' => fn($model) => $model->displayEstado(),
+            ],
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Encomenda $model, $key, $index, $column) {

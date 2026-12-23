@@ -56,6 +56,11 @@ class Artigo extends \yii\db\ActiveRecord
         return 'artigo';
     }
 
+    public function behaviors()
+    {
+        return [\yii\behaviors\TimestampBehavior::class];
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -88,17 +93,17 @@ class Artigo extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'categoria_id' => 'Categoria ID',
-            'titulo' => 'Titulo',
-            'descricao' => 'Descricao',
-            'preco' => 'Preco',
+            'categoria_id' => 'Categoria',
+            'titulo' => 'Título',
+            'descricao' => 'Descrição',
+            'preco' => 'Preço',
             'stock' => 'Stock',
-            'condicao' => 'Condicao',
+            'condicao' => 'Condição',
             'origem' => 'Origem',
             'destaque' => 'Destaque',
-            'estado_venda' => 'Estado Venda',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'estado_venda' => 'Estado de venda',
+            'created_at' => 'Criado em',
+            'updated_at' => 'Atualizado em',
         ];
     }
 
@@ -183,9 +188,9 @@ class Artigo extends \yii\db\ActiveRecord
     public static function optsEstadoVenda()
     {
         return [
-            self::ESTADO_VENDA_DISPONIVEL => 'disponivel',
-            self::ESTADO_VENDA_VENDIDO => 'vendido',
-            self::ESTADO_VENDA_EM_AVALIACAO => 'em_avaliacao',
+            self::ESTADO_VENDA_DISPONIVEL => 'Disponível',
+            self::ESTADO_VENDA_VENDIDO => 'Vendido',
+            self::ESTADO_VENDA_EM_AVALIACAO => 'Em avaliação',
         ];
     }
 

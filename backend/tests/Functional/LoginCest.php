@@ -26,7 +26,7 @@ final class LoginCest
         $I->fillField('LoginForm[password]', 'password_0');
         $I->click('login-button');
 
-        $I->seeLink('Logout (erau)');
+        $I->seeLink('Sair (erau)');
         $I->dontSeeLink('Login');
         $I->dontSeeLink('Signup');
     }

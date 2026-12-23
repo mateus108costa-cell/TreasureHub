@@ -47,9 +47,9 @@ class Imagem_artigo extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'artigo_id' => 'Artigo ID',
-            'caminho_ficheiro' => 'Caminho Ficheiro',
-            'foto_capa' => 'Foto Capa',
+            'artigo_id' => 'Artigo',
+            'caminho_ficheiro' => 'Ficheiro',
+            'foto_capa' => 'Foto de capa',
         ];
     }
 

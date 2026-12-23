@@ -6,38 +6,38 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var common\models\Avaliacao $model */
 
-$this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Avaliacaos', 'url' => ['index']];
+$this->title = 'Avaliação #' . $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Avaliações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="avaliacao-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
+        <?= Html::a('Editar', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+        <?php if (Yii::$app->user->can('gerirAvaliacao')): ?>
+        <?= Html::a('Apagar', ['delete', 'id' => $model->id], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Tens a certeza que queres apagar esta avaliação?',
                 'method' => 'post',
             ],
         ]) ?>
+        <?php endif; ?>
     </p>
 
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
             'id',
-            'artigo_id',
-            'user_id',
+            ['attribute' => 'artigo_id', 'value' => $model->artigo->titulo ?? null],
+            ['attribute' => 'user_id', 'value' => $model->user->username ?? null],
             'valor_sugerido',
             'mensagem_utilizador:ntext',
             'resposta_avaliador:ntext',
-            'estado_avaliacao',
-            'created_at',
-            'updated_at',
+            ['attribute' => 'estado_avaliacao', 'value' => $model->displayEstadoAvaliacao()],
+            ['attribute' => 'created_at', 'format' => ['datetime', 'php:d/m/Y H:i'], 'value' => $model->created_at ?: null],
+            ['attribute' => 'updated_at', 'format' => ['datetime', 'php:d/m/Y H:i'], 'value' => $model->updated_at ?: null],
         ],
     ]) ?>
 

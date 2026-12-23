@@ -3,6 +3,8 @@
 namespace backend\controllers;
 
 use common\models\Artigo;
+use backend\models\UploadImagens;
+use yii\web\UploadedFile;
 use backend\models\ArtigoSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -94,9 +96,10 @@ class ArtigoController extends Controller
     public function actionCreate()
     {
         $model = new Artigo();
+        $upload = new UploadImagens();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
+            if ($model->load($this->request->post()) && $this->guardar($model, $upload)) {
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {
@@ -105,6 +108,7 @@ class ArtigoController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+            'upload' => $upload,
         ]);
     }
 
@@ -118,14 +122,28 @@ class ArtigoController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $upload = new UploadImagens();
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+        if ($this->request->isPost && $model->load($this->request->post()) && $this->guardar($model, $upload)) {
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
         return $this->render('update', [
             'model' => $model,
+            'upload' => $upload,
         ]);
+    }
+
+    private function guardar(Artigo $model, UploadImagens $upload)
+    {
+        $upload->ficheiros = UploadedFile::getInstances($upload, 'ficheiros');
+
+        if (!$upload->validate() || !$model->save()) {
+            return false;
+        }
+
+        $upload->guardar($model->id);
+        return true;
     }
 
     /**
@@ -155,6 +173,6 @@ class ArtigoController extends Controller
             return $model;
         }
 
-        throw new NotFoundHttpException('The requested page does not exist.');
+        throw new NotFoundHttpException('A página pedida não existe.');
     }
 }

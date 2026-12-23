@@ -31,12 +31,26 @@ class Avaliacao extends \yii\db\ActiveRecord
     const ESTADO_AVALIACAO_ACEITE = 'aceite';
     const ESTADO_AVALIACAO_RECUSADO = 'recusado';
 
+    const SCENARIO_RESPONDER = 'responder';
+
+    public function scenarios()
+    {
+        $scenarios = parent::scenarios();
+        $scenarios[self::SCENARIO_RESPONDER] = ['valor_sugerido', 'resposta_avaliador', 'estado_avaliacao'];
+        return $scenarios;
+    }
+
     /**
      * {@inheritdoc}
      */
     public static function tableName()
     {
         return 'avaliacao';
+    }
+
+    public function behaviors()
+    {
+        return [\yii\behaviors\TimestampBehavior::class];
     }
 
     /**
@@ -65,14 +79,14 @@ class Avaliacao extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'artigo_id' => 'Artigo ID',
-            'user_id' => 'User ID',
+            'artigo_id' => 'Artigo',
+            'user_id' => 'Utilizador',
             'valor_sugerido' => 'Valor Sugerido',
-            'mensagem_utilizador' => 'Mensagem Utilizador',
-            'resposta_avaliador' => 'Resposta Avaliador',
-            'estado_avaliacao' => 'Estado Avaliacao',
-            'created_at' => 'Created At',
-            'updated_at' => 'Updated At',
+            'mensagem_utilizador' => 'Mensagem do utilizador',
+            'resposta_avaliador' => 'Resposta do avaliador',
+            'estado_avaliacao' => 'Estado',
+            'created_at' => 'Criado em',
+            'updated_at' => 'Atualizado em',
         ];
     }
 
@@ -104,10 +118,10 @@ class Avaliacao extends \yii\db\ActiveRecord
     public static function optsEstadoAvaliacao()
     {
         return [
-            self::ESTADO_AVALIACAO_PENDENTE => 'pendente',
-            self::ESTADO_AVALIACAO_EM_ANALISE => 'em_analise',
-            self::ESTADO_AVALIACAO_ACEITE => 'aceite',
-            self::ESTADO_AVALIACAO_RECUSADO => 'recusado',
+            self::ESTADO_AVALIACAO_PENDENTE => 'Pendente',
+            self::ESTADO_AVALIACAO_EM_ANALISE => 'Em análise',
+            self::ESTADO_AVALIACAO_ACEITE => 'Aceite',
+            self::ESTADO_AVALIACAO_RECUSADO => 'Recusado',
         ];
     }
 

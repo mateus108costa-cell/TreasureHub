@@ -5,14 +5,12 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Linha_Encomenda $model */
 
-$this->title = 'Update Linha Encomenda: ' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Linha Encomendas', 'url' => ['index']];
+$this->title = 'Editar linha #' . $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Linhas de encomenda', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Editar';
 ?>
 <div class="linha--encomenda-update">
-
-    <h1><?= Html::encode($this->title) ?></h1>
 
     <?= $this->render('_form', [
         'model' => $model,

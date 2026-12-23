@@ -9,7 +9,7 @@ use yii\helpers\Url;
             <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
         </li>
         <li class="nav-item d-none d-sm-inline-block">
-            <a href="<?= Url::to(['site/index']) ?>" class="nav-link">Home</a>
+            <a href="<?= Url::to(['site/index']) ?>" class="nav-link">Início</a>
         </li>
     </ul>
 
@@ -19,7 +19,7 @@ use yii\helpers\Url;
             <a href="<?= Url::to(['/site/logout']) ?>" 
                class="nav-link text-danger" 
                data-method="post">
-                <i class="fas fa-sign-out-alt"></i> Logout (<?= Yii::$app->user->identity->username ?>)
+                <i class="fas fa-sign-out-alt"></i> Sair (<?= Yii::$app->user->identity->username ?>)
             </a>
         </li>
     </ul>

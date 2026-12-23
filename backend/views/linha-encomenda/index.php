@@ -10,15 +10,13 @@ use yii\grid\GridView;
 /** @var backend\models\LinhaEncomendaSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Linha Encomendas';
+$this->title = 'Linhas de encomenda';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="linha--encomenda-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Linha Encomenda', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar linha', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>

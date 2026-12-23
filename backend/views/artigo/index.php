@@ -17,10 +17,8 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="artigo-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Artigo', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Criar artigo', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -41,14 +39,17 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
             ],
             'titulo',
-            'descricao:ntext',
-            'preco',
-            //'stock',
-            //'condicao',
+            ['attribute' => 'preco', 'value' => fn($model) => number_format((float)$model->preco, 2, ',', '.') . ' €'],
+            'stock',
+            [
+                'attribute' => 'estado_venda',
+                'filter' => Artigo::optsEstadoVenda(),
+                'value' => fn($model) => $model->displayEstadoVenda(),
+            ],
+                        //'condicao',
             //'origem',
             //'destaque',
-            //'estado_venda',
-            //'created_at',
+                        //'created_at',
             //'updated_at',
             [
                 'class' => ActionColumn::className(),

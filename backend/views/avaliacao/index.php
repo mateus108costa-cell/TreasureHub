@@ -10,15 +10,15 @@ use yii\grid\GridView;
 /** @var backend\models\AvaliacaoSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Avaliacaos';
+$this->title = 'Avaliações';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="avaliacao-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Create Avaliacao', ['create'], ['class' => 'btn btn-success']) ?>
+        <?php if (Yii::$app->user->can('gerirAvaliacao')): ?>
+            <?= Html::a('Criar avaliação', ['create'], ['class' => 'btn btn-success']) ?>
+        <?php endif; ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -30,16 +30,18 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'artigo_id',
-            'user_id',
+            ['attribute' => 'artigo_id', 'value' => 'artigo.titulo'],
+            ['attribute' => 'user_id', 'value' => 'user.username'],
             'valor_sugerido',
             'mensagem_utilizador:ntext',
-            //'resposta_avaliador:ntext',
-            //'estado_avaliacao',
-            //'created_at',
-            //'updated_at',
+            [
+                'attribute' => 'estado_avaliacao',
+                'filter' => Avaliacao::optsEstadoAvaliacao(),
+                'value' => fn($model) => $model->displayEstadoAvaliacao(),
+            ],
             [
                 'class' => ActionColumn::className(),
+                'visibleButtons' => ['delete' => Yii::$app->user->can('gerirAvaliacao')],
                 'urlCreator' => function ($action, Avaliacao $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
                  }

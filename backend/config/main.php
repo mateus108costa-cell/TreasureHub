@@ -9,6 +9,8 @@ $params = array_merge(
 
 return [
     'id' => 'app-backend',
+    'language' => 'pt-PT',
+    'timeZone' => 'Europe/Lisbon',
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],

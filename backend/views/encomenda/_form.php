@@ -18,9 +18,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'valor_total')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'estado')->dropDownList([ 'pendente' => 'Pendente', 'pago' => 'Pago', 'entregar' => 'Entregar', 'entregue' => 'Entregue', 'cancelado' => 'Cancelado', ], ['prompt' => '']) ?>
+    <?= $form->field($model, 'estado')->dropDownList(\common\models\Encomenda::optsEstado()) ?>
 
-    <?= $form->field($model, 'metodo_pagamento')->dropDownList([ 'Referência Multibanco' => 'Referência Multibanco', 'MBWay' => 'MBWay', 'Cartão de Crédito' => 'Cartão de Crédito', 'PayPal' => 'PayPal', 'Transferência Bancária' => 'Transferência Bancária', ], ['prompt' => '']) ?>
+    <?= $form->field($model, 'metodo_pagamento')->dropDownList(\common\models\Encomenda::optsMetodoPagamento()) ?>
 
     <?= $form->field($model, 'codigo_rastreio')->textInput(['maxlength' => true]) ?>
 
@@ -33,7 +33,7 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'morada_envio')->textarea(['rows' => 6]) ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
