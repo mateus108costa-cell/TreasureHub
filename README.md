@@ -51,3 +51,19 @@ Autenticação HTTP Basic (username e password), exceto no registo.
 ### Mosquitto
 
 O servidor publica em `127.0.0.1:1883` os canais `INSERT_ARTIGO`, `UPDATE_ARTIGO`, `DELETE_ARTIGO` e `ENCOMENDA_{user_id}`. Sem o Mosquitto ligado o resto funciona na mesma. Para a app no telemóvel subscrever os canais, o Mosquitto tem de aceitar ligações da rede (por defeito só aceita do próprio PC).
+
+## Testes (Codeception)
+
+Os testes usam uma base de dados à parte, `yii2advanced_test`, para não mexer nos dados reais. Antes da primeira execução, criá-la no phpMyAdmin com a mesma estrutura da `Treasurehub` (Exportar > só estrutura) e copiar os dados das tabelas `auth_rule`, `auth_item`, `auth_item_child` e `migration`.
+
+```
+vendor\bin\codecept build
+vendor\bin\codecept run -c common
+vendor\bin\codecept run -c backend
+vendor\bin\codecept run -c frontend
+```
+
+- `common/tests/Unit/Models/ArtigoTest.php`: três testes unitários ao modelo `Artigo`.
+- `backend/tests/Functional/ArtigoCest.php`: teste funcional da criação de um artigo.
+
+Os testes da página `site/contact` precisam da extensão `gd` do PHP (em `C:\xampp\php\php.ini`, `extension=gd`).

@@ -17,12 +17,11 @@ final class SignupCest
 
     public function signupWithEmptyFields(FunctionalTester $I): void
     {
-        $I->see('Create a new account', 'h1');
-        $I->see('Fill out the fields below to get started');
+        $I->see('Criar Nova Conta', 'h3');
         $I->submitForm($this->formId, []);
-        $I->seeValidationError('Username cannot be blank.');
-        $I->seeValidationError('Email cannot be blank.');
-        $I->seeValidationError('Password cannot be blank.');
+        $I->see('Username cannot be blank.', '.help-block');
+        $I->see('Email cannot be blank.', '.help-block');
+        $I->see('Password cannot be blank.', '.help-block');
     }
 
     public function signupWithWrongEmail(FunctionalTester $I): void
@@ -35,9 +34,9 @@ final class SignupCest
                 'SignupForm[password]' => 'tester_password',
             ]
         );
-        $I->dontSee('Username cannot be blank.', '.invalid-feedback');
-        $I->dontSee('Password cannot be blank.', '.invalid-feedback');
-        $I->see('Email is not a valid email address.', '.invalid-feedback');
+        $I->dontSee('Username cannot be blank.', '.help-block');
+        $I->dontSee('Password cannot be blank.', '.help-block');
+        $I->see('Email is not a valid email address.', '.help-block');
     }
 
     public function signupSuccessfully(FunctionalTester $I): void
@@ -56,7 +55,7 @@ final class SignupCest
             [
                 'username' => 'tester',
                 'email' => 'tester.email@example.com',
-                'status' => User::STATUS_INACTIVE,
+                'status' => User::STATUS_ACTIVE,
             ],
         );
 

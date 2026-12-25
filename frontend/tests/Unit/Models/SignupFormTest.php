@@ -17,6 +17,9 @@ final class SignupFormTest extends Unit
     protected UnitTester $tester;
     public function _before(): void
     {
+        // As roles de registos anteriores não podem ficar na base de dados de testes
+        Yii::$app->authManager->removeAllAssignments();
+
         $this->tester->haveFixtures(
             [
                 'user' => [
@@ -47,7 +50,7 @@ final class SignupFormTest extends Unit
             [
                 'username' => 'some_username',
                 'email' => 'some_email@example.com',
-                'status' => User::STATUS_INACTIVE,
+                'status' => User::STATUS_ACTIVE,
             ],
         );
 

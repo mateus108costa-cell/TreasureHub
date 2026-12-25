@@ -6,6 +6,7 @@ namespace backend\tests\Functional;
 
 use backend\tests\Support\FunctionalTester;
 use common\fixtures\UserFixture;
+use Yii;
 
 final class LoginCest
 {
@@ -21,6 +22,9 @@ final class LoginCest
 
     public function loginUser(FunctionalTester $I): void
     {
+        $auth = Yii::$app->authManager;
+        $auth->assign($auth->getRole('admin'), $I->grabFixture('user', 0)->id);
+
         $I->amOnRoute('/site/login');
         $I->fillField('LoginForm[username]', 'erau');
         $I->fillField('LoginForm[password]', 'password_0');

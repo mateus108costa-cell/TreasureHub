@@ -35,27 +35,28 @@ final class LoginCest
     public function checkEmpty(FunctionalTester $I): void
     {
         $I->submitForm('#login-form', $this->formParams('', ''));
-        $I->seeValidationError('Preenche o campo Nome de Utilizador.');
-        $I->seeValidationError('Preenche o campo Palavra-passe.');
+        $I->see('Preenche o campo Nome de Utilizador.', '.help-block');
+        $I->see('Preenche o campo Palavra-passe.', '.help-block');
     }
 
     public function checkWrongPassword(FunctionalTester $I): void
     {
         $I->submitForm('#login-form', $this->formParams('admin', 'wrong'));
-        $I->seeValidationError('Nome de utilizador ou palavra-passe incorretos.');
+        $I->see('Nome de utilizador ou palavra-passe incorretos.', '.help-block');
     }
 
     public function checkInactiveAccount(FunctionalTester $I): void
     {
         $I->submitForm('#login-form', $this->formParams('test.test', 'Test1234'));
-        $I->seeValidationError('Nome de utilizador ou palavra-passe incorretos');
+        $I->see('Nome de utilizador ou palavra-passe incorretos.', '.help-block');
     }
 
     public function checkValidLogin(FunctionalTester $I): void
     {
         $I->submitForm('#login-form', $this->formParams('erau', 'password_0'));
-        $I->seeLink('Logout (erau)');
+        $I->see('erau');
+        $I->see('Terminar Sessão');
         $I->dontSeeLink('Login');
-        $I->dontSeeLink('Signup');
+        $I->dontSeeLink('Registar');
     }
 }
