@@ -37,10 +37,12 @@ Autenticação HTTP Basic (username e password), exceto no registo.
 |---|---|---|
 | POST | `users/registo` | Cria conta (`username`, `email`, `password`) |
 | GET | `users/perfil` | Dados do utilizador autenticado |
+| PUT | `users/perfil` | Altera o próprio `username` e/ou `email`. Depois de mudar o username, os pedidos seguintes usam o novo |
 | GET | `artigos`, `artigos/{id}`, `artigos/disponiveis`, `artigos/{id}/imagens` | Artigos |
 | GET | `categorias`, `categorias/{id}/artigos` | Categorias |
 | GET, POST | `encomendas`, `encomendas/{id}/linhas` | Encomendas (POST: `morada_envio`, `metodo_pagamento`, `linhas[]` com `artigo_id` e `quantidade`) |
 | GET, POST | `avaliacoes` | Avaliações (POST: `artigo_id`, `mensagem_utilizador`, `valor_sugerido`) |
+| DELETE | `avaliacoes/{id}` | Apaga uma avaliação própria, se estiver `pendente` ou `recusado` |
 
 ### A partir do telemóvel
 

@@ -5,6 +5,7 @@ use common\models\Avaliacao;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 class AvaliacaoController extends BaseController
 {
@@ -12,7 +13,7 @@ class AvaliacaoController extends BaseController
     public function actions()
     {
         $actions = parent::actions();
-        // Alterar e apagar avaliações só se faz no backoffice
+        // Alterar só se faz no backoffice. Criar e apagar têm regras próprias, mais abaixo
         unset($actions['create'], $actions['update'], $actions['delete']);
         $actions['index']['prepareDataProvider'] = [$this, 'prepararLista'];
         return $actions;
@@ -37,6 +38,24 @@ class AvaliacaoController extends BaseController
             throw new ForbiddenHttpException('Esta avaliação não é tua.');
         }
     }
+    // O cliente só apaga as suas avaliações, e só se estiverem pendentes ou recusadas
+    public function actionDelete($id)
+    {
+        $avaliacao = Avaliacao::findOne($id);
+        if ($avaliacao === null) {
+            throw new NotFoundHttpException('Avaliação não encontrada.');
+        }
+        if ($avaliacao->user_id != Yii::$app->user->id) {
+            throw new ForbiddenHttpException('Esta avaliação não é tua.');
+        }
+        if (!$avaliacao->isEstadoAvaliacaoPendente() && !$avaliacao->isEstadoAvaliacaoRecusado()) {
+            throw new ForbiddenHttpException('Só podes apagar avaliações pendentes ou recusadas.');
+        }
+
+        $avaliacao->delete();
+        Yii::$app->response->statusCode = 204;
+    }
+
     public function actionCreate()
     {
         if (!Yii::$app->user->can('pedirAvaliacao')) {

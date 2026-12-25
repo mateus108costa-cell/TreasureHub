@@ -89,6 +89,7 @@ return [
                     'controller' => 'api/user',
                     'extraPatterns' => [
                         'GET perfil' => 'perfil',
+                        'PUT,PATCH perfil' => 'alterar-perfil',
                     ],
                 ],
                 [
